@@ -120,12 +120,13 @@
       mesgul(f, false);
     }
   });
-  // Supabase QR'ı ham SVG'li "data:" adresi olarak verir; içindeki # gibi karakterler adresi bozar → kodla.
+  // Auth REST "qr_code"u ham SVG metni olarak verir (supabase-js başına "data:" ekler). İkisini de karşıla.
   function qrAdresi(q) {
-    const i = String(q || "").indexOf(",");
-    if (i < 0 || !/^data:image\/svg\+xml/.test(q)) return q;
+    q = String(q || "").trim();
+    if (q.startsWith("<")) return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(q);
+    const i = q.indexOf(",");
+    if (i < 0 || !/^data:image\/svg\+xml/.test(q) || /;base64/.test(q.slice(0, i))) return q;
     let svg = q.slice(i + 1);
-    if (/;base64/.test(q.slice(0, i))) return q;
     try { svg = decodeURIComponent(svg); } catch (_) { /* zaten ham */ }
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
