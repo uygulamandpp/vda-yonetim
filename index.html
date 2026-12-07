@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://nsjonohfngopbgnrpgns.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f3a5f">
+<title>VD Asistan · Yönetim</title>
+<link rel="stylesheet" href="yonetim.css">
+</head>
+<body>
+<header class="ust">
+  <div class="logo">VD Asistan <span>Yönetim</span></div>
+  <button id="cikis" class="ince gizli" type="button">Çıkış</button>
+</header>
+
+<main>
+  <!-- 1. adım: e-posta + parola -->
+  <section id="e-giris" class="kart dar gizli">
+    <h1>Giriş</h1>
+    <form id="f-giris" autocomplete="on">
+      <label>E-posta<input id="g-eposta" type="email" autocomplete="username" required></label>
+      <label>Parola<input id="g-parola" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="ana">Devam</button>
+    </form>
+    <p class="not">Bu ekran yalnız yetkili hesapla ve telefondaki doğrulayıcı kodla açılır.</p>
+  </section>
+
+  <!-- 2. adım: doğrulayıcı kod -->
+  <section id="e-kod" class="kart dar gizli">
+    <h1>Doğrulayıcı kod</h1>
+    <p>Telefonundaki doğrulayıcı uygulamada <b>VD Asistan</b> satırındaki 6 haneli kodu yaz.</p>
+    <form id="f-kod">
+      <input id="k-kod" class="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit" class="ana">Giriş</button>
+    </form>
+  </section>
+
+  <!-- İlk kez: doğrulayıcı kurulumu -->
+  <section id="e-kur" class="kart dar gizli">
+    <h1>Doğrulayıcıyı bağla (bir kez)</h1>
+    <ol>
+      <li>Telefona <b>Google Authenticator</b> ya da <b>Microsoft Authenticator</b> kur.</li>
+      <li>Uygulamada <b>+</b> → <b>QR kodu tara</b> de ve aşağıdaki kodu okut.
+        Bu sayfayı telefonda açtıysan, aşağıdaki anahtarı uygulamaya elle gir.</li>
+      <li>Uygulamada çıkan 6 haneli kodu yaz.</li>
+    </ol>
+    <div class="qr"><img id="kur-qr" alt="QR kod"></div>
+    <p class="anahtar">Elle giriş anahtarı: <code id="kur-gizli"></code>
+      <button id="kur-kopya" type="button" class="ince">Kopyala</button></p>
+    <form id="f-kur">
+      <input id="kur-kod" class="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit" class="ana">Bağla ve gir</button>
+    </form>
+  </section>
+
+  <!-- Ana ekran -->
+  <section id="e-ana" class="gizli">
+    <nav class="sekmeler">
+      <button type="button" data-sekme="kurulumlar" class="secili">Müşteriler</button>
+      <button type="button" data-sekme="olaylar">Olaylar</button>
+      <button type="button" data-sekme="guncellemeler">Güncellemeler</button>
+    </nav>
+
+    <div id="s-kurulumlar" class="sekme">
+      <div class="ozet" id="ozet"></div>
+      <div class="araclar">
+        <input id="ara" type="search" placeholder="Müşteri, kod, not ara…">
+        <select id="durum-suz">
+          <option value="">Tümü</option>
+          <option value="aktif">Lisanslı</option>
+          <option value="deneme">Deneme</option>
+          <option value="dolan">Süresi dolan</option>
+          <option value="iptal">İptal</option>
+        </select>
+        <button id="yenile" type="button" class="ince">Yenile</button>
+      </div>
+      <div class="liste" id="kurulumlar"></div>
+    </div>
+
+    <div id="s-olaylar" class="sekme gizli">
+      <div class="araclar">
+        <select id="olay-suz"><option value="">Tüm olaylar</option></select>
+        <button id="olay-yenile" type="button" class="ince">Yenile</button>
+      </div>
+      <div class="tablo-kap"><table class="tablo">
+        <thead><tr><th>Zaman</th><th>Olay</th><th>Kurulum</th><th>IP</th><th>Ayrıntı</th></tr></thead>
+        <tbody id="olaylar"></tbody>
+      </table></div>
+    </div>
+
+    <div id="s-guncellemeler" class="sekme gizli">
+      <p class="not">Güncellemeler bilgisayardaki Lisans Üretici'den imzalanıp yayınlanır. Buradan yalnız
+        yayındaki bir güncellemeyi durdurabilirsin.</p>
+      <div class="tablo-kap"><table class="tablo">
+        <thead><tr><th>Sürüm</th><th>Tür</th><th>Boyut</th><th>Yayın</th><th>Durum</th><th></th></tr></thead>
+        <tbody id="guncellemeler"></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="duzenle">
+  <form id="f-duzenle" method="dialog">
+    <h2 id="d-baslik">Müşteri</h2>
+    <p class="kodsatir"><code id="d-kod"></code> · <span id="d-surum"></span> · <span id="d-gorulme"></span></p>
+    <label>Müşteri adı<input id="d-musteri" maxlength="120"></label>
+    <label>Durum
+      <select id="d-durum">
+        <option value="deneme">Deneme</option>
+        <option value="aktif">Lisanslı</option>
+        <option value="iptal">İptal (program kapanır)</option>
+      </select>
+    </label>
+    <div class="satir" id="d-lisans-satir">
+      <label>Lisans bitişi<input id="d-lisans" type="date"></label>
+      <div class="hizli">
+        <button type="button" class="ince" data-ekle="lisans:1a">+1 ay</button>
+        <button type="button" class="ince" data-ekle="lisans:1y">+1 yıl</button>
+        <button type="button" class="ince" data-ekle="lisans:sil">Süresiz</button>
+      </div>
+    </div>
+    <div class="satir" id="d-deneme-satir">
+      <label>Deneme bitişi<input id="d-deneme" type="date"></label>
+      <div class="hizli">
+        <button type="button" class="ince" data-ekle="deneme:15g">+15 gün</button>
+        <button type="button" class="ince" data-ekle="deneme:30g">+30 gün</button>
+      </div>
+    </div>
+    <label>Ek bilgisayar (terminal) sayısı<input id="d-terminal" type="number" min="0" max="50" step="1"></label>
+    <label>Notlar<textarea id="d-notlar" rows="3" maxlength="1000"></textarea></label>
+    <p id="d-hata" class="hata gizli"></p>
+    <div class="dugmeler">
+      <button type="button" id="d-vazgec" class="ince">Vazgeç</button>
+      <button type="submit" id="d-kaydet" class="ana">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="bildirim" class="bildirim gizli" role="status"></div>
+<script src="yonetim.js"></script>
+</body>
+</html>
