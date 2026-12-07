@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f3a5f">
 <title>VD Asistan · Yönetim</title>
-<link rel="stylesheet" href="yonetim.css?v=3">
+<link rel="stylesheet" href="yonetim.css?v=4">
 </head>
 <body>
 <header class="ust">
@@ -92,8 +92,15 @@
     </div>
 
     <div id="s-guncellemeler" class="sekme gizli">
-      <p class="not">Güncellemeler bilgisayardaki Lisans Üretici'den imzalanıp yayınlanır. Buradan yalnız
-        yayındaki bir güncellemeyi durdurabilirsin.</p>
+      <div class="kart yukle">
+        <h2>Güncelleme yayınla</h2>
+        <p class="not" style="margin-top:4px">Lisans Üretici'de "Güncelleme hazırla" ile oluşan <b>.vdg</b> dosyasını seç. Dosya
+          senin gizli anahtarınla imzalıdır; müşteri programları imzayı kendileri doğrular, 6 saat içinde indirir ve boşta
+          oldukları ilk gece kendiliğinden geçer.</p>
+        <input id="vdg" type="file" accept=".vdg">
+        <div id="vdg-bilgi" class="vdg-bilgi gizli"></div>
+        <button id="vdg-yayinla" type="button" class="ana gizli">Yayınla</button>
+      </div>
       <div class="tablo-kap"><table class="tablo">
         <thead><tr><th>Sürüm</th><th>Tür</th><th>Boyut</th><th>Yayın</th><th>Durum</th><th></th></tr></thead>
         <tbody id="guncellemeler"></tbody>
@@ -140,6 +147,6 @@
 </dialog>
 
 <div id="bildirim" class="bildirim gizli" role="status"></div>
-<script src="yonetim.js?v=3"></script>
+<script src="yonetim.js?v=4"></script>
 </body>
 </html>

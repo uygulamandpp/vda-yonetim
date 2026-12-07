@@ -439,6 +439,71 @@
     }
   }
 
+  // ---------- Güncelleme yükleme (.vdg) ----------
+  let vdg = null;
+  function b64Cozu(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    return Uint8Array.from(atob(s + "=".repeat((4 - s.length % 4) % 4)), (c) => c.charCodeAt(0));
+  }
+  function b64Yap(u8) {
+    let s = "";
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  $("vdg").addEventListener("change", async () => {
+    vdg = null;
+    $("vdg-bilgi").classList.add("gizli");
+    $("vdg-yayinla").classList.add("gizli");
+    const f = $("vdg").files[0];
+    if (!f) return;
+    try {
+      if (f.size > 19 * 1024 * 1024) throw new Error("Dosya 19 MB'tan büyük.");
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      const nl = u8.indexOf(10);
+      const satir = new TextDecoder().decode(u8.subarray(0, nl < 0 ? u8.length : nl)).trim();
+      const p = satir.split(" ");
+      if (p.length !== 3 || p[0] !== "VDG1") throw new Error("Bu bir VD Asistan güncelleme dosyası değil.");
+      const b = JSON.parse(new TextDecoder().decode(b64Cozu(p[1])));
+      if (!["kod", "tam"].includes(b.tur) || !/^\d+(\.\d+){1,3}$/.test(b.surum)) throw new Error("Dosyanın başlığı eksik.");
+      if (b.tur === "kod" && nl < 0) throw new Error("Kod paketi boş.");
+      vdg = { satir, b, u8 };
+      const kutu = $("vdg-bilgi");
+      kutu.replaceChildren();
+      const ekle = (ad, deger) => kutu.append(el("b", "", ad), el("span", "", deger));
+      ekle("Sürüm", b.surum);
+      ekle("Tür", b.tur === "kod" ? "Kod güncellemesi (" + (b.boyut / 1024 / 1024).toFixed(1) + " MB)" : "Tam kurulum");
+      if (b.tur === "tam") ekle("İndirme adresi", b.url || "—");
+      if (b.en_az_surum) ekle("En az kurulu sürüm", b.en_az_surum);
+      ekle("Hazırlanma", b.olusturma ? trZaman(b.olusturma) : "—");
+      if (b.notlar) ekle("Notlar", b.notlar);
+      kutu.classList.remove("gizli");
+      $("vdg-yayinla").classList.remove("gizli");
+    } catch (h) {
+      bildir(h.message, true);
+    }
+  });
+  $("vdg-yayinla").addEventListener("click", async () => {
+    if (!vdg) return;
+    const b = vdg.b;
+    if (!confirm("VD Asistan " + b.surum + " yayınlansın mı?\nMüşteri programları 6 saat içinde indirip boşta oldukları ilk gece geçer.")) return;
+    const d = $("vdg-yayinla");
+    d.disabled = true;
+    try {
+      const ek = { surum: b.surum, tur: b.tur, boyut: b.boyut, sha256: b.sha256, imza: vdg.satir,
+                   notlar: b.notlar || "", en_az_surum: b.en_az_surum || "" };
+      if (b.tur === "kod") ek.dosya_b64 = b64Yap(vdg.u8); else ek.url = b.url;
+      await yonetim("guncelleme_yukle", ek);
+      bildir("VD Asistan " + b.surum + " yayınlandı.");
+      $("vdg").value = ""; vdg = null;
+      $("vdg-bilgi").classList.add("gizli"); d.classList.add("gizli");
+      guncellemeleriYukle();
+    } catch (h) {
+      bildir(h.message, true);
+    } finally {
+      d.disabled = false;
+    }
+  });
+
   // ---------- Sekmeler ----------
   for (const b of document.querySelectorAll("[data-sekme]")) {
     b.addEventListener("click", () => {

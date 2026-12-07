@@ -69,6 +69,12 @@ ol li { margin: 6px 0; }
 .tablo td.ayr { max-width: 340px; word-break: break-word; color: var(--soluk); }
 .tablo tr.uyari td:nth-child(2) { color: var(--kirmizi); font-weight: 600; }
 
+.kart.yukle { margin-bottom: 12px; padding: 16px; }
+.kart.yukle h2 { font-size: 16px; }
+.kart.yukle .ana { width: auto; }
+.vdg-bilgi { margin: 10px 0 0; font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.vdg-bilgi b { color: var(--soluk); font-weight: 500; }
+
 dialog { border: 0; border-radius: 14px; padding: 20px; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
 dialog::backdrop { background: rgba(20, 30, 45, .45); }
 .kodsatir { font-size: 13px; color: var(--soluk); margin: 0 0 6px; word-break: break-word; }
