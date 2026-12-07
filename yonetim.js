@@ -109,7 +109,7 @@
         const k = await auth("factors", { factor_type: "totp", friendly_name: "VD Asistan " + Date.now(), issuer: "VD Asistan" },
           "POST", oturum.access);
         faktorId = k.id;
-        $("kur-qr").src = k.totp.qr_code;
+        $("kur-qr").src = qrAdresi(k.totp.qr_code);
         $("kur-gizli").textContent = k.totp.secret;
         goster("e-kur");
         $("kur-kod").value = "";
@@ -120,6 +120,15 @@
       mesgul(f, false);
     }
   });
+  // Supabase QR'ı ham SVG'li "data:" adresi olarak verir; içindeki # gibi karakterler adresi bozar → kodla.
+  function qrAdresi(q) {
+    const i = String(q || "").indexOf(",");
+    if (i < 0 || !/^data:image\/svg\+xml/.test(q)) return q;
+    let svg = q.slice(i + 1);
+    if (/;base64/.test(q.slice(0, i))) return q;
+    try { svg = decodeURIComponent(svg); } catch (_) { /* zaten ham */ }
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
   async function koduDogrula(kod) {
     const c = await auth("factors/" + faktorId + "/challenge", {}, "POST", oturum.access);
     const v = await auth("factors/" + faktorId + "/verify", { challenge_id: c.id, code: kod }, "POST", oturum.access);
