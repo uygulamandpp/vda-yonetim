@@ -3,8 +3,8 @@
 // (vda-yonetim) yapılır: Supabase oturumu + doğrulayıcı kod (aal2) + sabit yönetici kimliği.
 "use strict";
 (() => {
-  const SUPABASE = "https://nsjonohfngopbgnrpgns.supabase.co";
-  const ANAHTAR = "sb_publishable_6Dfu6con8G95R7ah-7gJUQ_rFwvPhzz";
+  const SUPABASE = "https://fldoizkhdxoqgbawftdz.supabase.co";
+  const ANAHTAR = "sb_publishable_W8QV7Un6jQTiLAOHXq4-OA_NBIjENVZ";
   const BOSTA_DK = 30;
 
   // Oturum yalnız bellekte tutulur (sayfa kapanınca/yenilenince yeniden giriş gerekir).
