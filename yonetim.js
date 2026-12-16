@@ -254,8 +254,14 @@
       const alt = el("div", "alt");
       alt.append(el("code", "", k.kurulum_kodu), el("span", "", "Son görülme: " + once(k.son_gorulme)),
         el("span", "", "Sürüm: " + (k.surum || "—")));
-      if (k.terminal) alt.append(el("span", "", "+" + k.terminal + " terminal"));
+      const tl = k.terminaller || [];
+      if (k.terminal || tl.length) alt.append(el("span", tl.length > (k.terminal || 0) ? "asim" : "",
+        "Terminal: " + tl.length + "/" + (k.terminal || 0)));
       b.append(alt);
+      if (tl.length) b.append(el("div", "terminaller", tl.map((t) => t.ad || "adsız").join(" · ")));
+      if (k.terminal_oldugu) b.append(el("div", "terminal-oldu", "Bu bilgisayar artık " +
+        (k.terminal_oldugu.musteri || k.terminal_oldugu.kurulum_kodu) + " ana bilgisayarının terminali (" +
+        (k.terminal_oldugu.ad || "") + "). Bu lisans kullanılmıyor; kapatabilirsiniz."));
       b.addEventListener("click", () => duzenleAc(k.kurulum_kodu));
       liste.append(b);
     }
@@ -281,6 +287,14 @@
     $("d-lisans").value = k.lisans_bitis || "";
     $("d-deneme").value = k.deneme_bitis || "";
     $("d-terminal").value = k.terminal || 0;
+    const tl = k.terminaller || [], tk = $("d-terminaller");
+    tk.replaceChildren();
+    if (tl.length) {
+      tk.append(el("b", "", "Bağlı terminaller (" + tl.length + "/" + (k.terminal || 0) + ")"));
+      for (const t of tl) tk.append(el("div", "", (t.ad || "adsız") + " — son bağlantı: " +
+        (t.son ? once(String(t.son).replace(" ", "T")) : "—")));
+      tk.classList.remove("gizli");
+    } else tk.classList.add("gizli");
     $("d-notlar").value = k.notlar || "";
     $("d-hata").classList.add("gizli");
     alanlariGoster();

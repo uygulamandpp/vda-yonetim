@@ -107,3 +107,9 @@ dialog::backdrop { background: rgba(20, 30, 45, .45); }
   #s-olaylar .tablo td.ayr { grid-column: 1 / -1; max-width: none; }
   #s-olaylar .tablo td.ayr:empty { display: none; }
 }
+
+/* 2.25.5: bağlı terminaller */
+.musteri .terminaller { grid-column: 1 / -1; font-size: 13px; color: var(--ana2); }
+.musteri .terminal-oldu { grid-column: 1 / -1; font-size: 13px; background: var(--sari-z); color: var(--sari); padding: 6px 9px; border-radius: 7px; }
+.musteri .alt .asim { color: var(--kirmizi); font-weight: 600; }
+.terminal-liste { font-size: 13px; background: #f6f7f9; border-radius: 8px; padding: 8px 10px; margin: 4px 0 10px; display: grid; gap: 3px; }
